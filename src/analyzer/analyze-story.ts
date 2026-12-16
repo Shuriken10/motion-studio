@@ -1,3 +1,4 @@
+
 import { StoryboardSchema, type Storyboard } from '../types/storyboard.js';
 import { buildFallbackStoryboard } from './fallback-analyzer.js';
 
@@ -53,17 +54,20 @@ export async function analyzeStory(story: string): Promise<Storyboard> {
   }
 
   try {
-    const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: buildPrompt(story) }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.4,
-        },
-      }),
-    });
+    const response = await fetch(
+      `${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: buildPrompt(story) }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.4,
+          },
+        }),
+      }
+    );
 
     if (!response.ok) {
       throw new Error(`Gemini API HTTP ${response.status}`);
@@ -74,11 +78,11 @@ export async function analyzeStory(story: string): Promise<Storyboard> {
     };
 
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
     if (!rawText) {
       throw new Error('Empty response from Gemini API');
     }
 
-  
     const parsed: unknown = JSON.parse(rawText);
 
     if (
@@ -99,22 +103,27 @@ export async function analyzeStory(story: string): Promise<Storyboard> {
       throw new Error('Gemini must generate between 6 and 9 scenes');
     }
 
-    const durations = candidate.scenes.map((scene) => scene.durationSeconds);
+    const rawDurations: unknown[] = candidate.scenes.map(
+      (scene) => scene.durationSeconds
+    );
 
-    if (
-      durations.some(
-        (duration) =>
-          typeof duration !== 'number' ||
-          !Number.isFinite(duration) ||
-          duration < 5 ||
-          duration > 18
-      )
-    ) {
+    const invalidDuration = rawDurations.some(
+      (duration) =>
+        typeof duration !== 'number' ||
+        !Number.isFinite(duration) ||
+        duration < 5 ||
+        duration > 18
+    );
+
+    if (invalidDuration) {
       throw new Error('Gemini generated invalid scene durations');
     }
 
+    // Durations have been checked above, so they are safe to treat as numbers.
+    const durations = rawDurations as number[];
+
     const actualTotal = Number(
-      durations.reduce((sum, duration) => sum + duration, 0).toFixed(2)
+      durations.reduce((sum: number, duration: number) => sum + duration, 0).toFixed(2)
     );
 
     if (actualTotal < 60 || actualTotal > 90) {
@@ -128,12 +137,16 @@ export async function analyzeStory(story: string): Promise<Storyboard> {
 
     const validated = StoryboardSchema.parse(candidate);
 
-    console.log(`[analyzer] Generated ${validated.scenes.length} scenes via Gemini API.`);
+    console.log(
+      `[analyzer] Generated ${validated.scenes.length} scenes via Gemini API.`
+    );
+
     return validated;
   } catch (error) {
     console.warn(
       `[analyzer] Gemini API unavailable (${error instanceof Error ? error.message : String(error)}). Falling back to manual analyzer.`
     );
+
     return buildFallbackStoryboard(story);
   }
 }
@@ -144,5 +157,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const storyPath = process.argv[2] ?? 'stories/sample-story.txt';
   const story = await fs.readFile(storyPath, 'utf-8');
   const storyboard = await analyzeStory(story);
+
   console.log(JSON.stringify(storyboard, null, 2));
 }
