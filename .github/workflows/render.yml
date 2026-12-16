@@ -31,16 +31,16 @@ jobs:
       - name: Install system dependencies (FFmpeg + Chromium libs for Remotion)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
-          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          sudo apt-get install -y ffmpeg fonts-noto-core libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y ffmpeg fonts-noto-core libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
 
-      - name: Install Piper TTS and English voice model
+      - name: Install Piper TTS and Hindi voice model
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --upgrade pip
           .venv/bin/pip install piper-tts
           mkdir -p models
-          .venv/bin/python -m piper.download_voices --data-dir models en_US-lessac-medium
+          .venv/bin/python -m piper.download_voices --data-dir models hi_IN-pratham-medium
 
       - name: Install Node dependencies
         run: npm install
@@ -53,7 +53,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STORY_TEXT: ${{ inputs.story }}
           PIPER_BIN: ${{ github.workspace }}/.venv/bin/piper
-          PIPER_MODEL_PATH: ${{ github.workspace }}/models/en_US-lessac-medium.onnx
+          PIPER_MODEL_PATH: ${{ github.workspace }}/models/hi_IN-pratham-medium.onnx
         run: npm run prepare:video
 
       - name: Render 2D motion graphics with Remotion
