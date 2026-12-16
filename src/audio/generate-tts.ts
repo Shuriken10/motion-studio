@@ -97,8 +97,8 @@ function runPiper(
     });
 
     const cleanText = text.replace(/\s+/g, ' ').trim();
-    if (!/[a-zA-Z0-9]/.test(cleanText)) {
-      fail(new Error('Refusing to send empty or non-alphanumeric narration to Piper TTS.'));
+    if (!/[\p{L}\p{N}]/u.test(cleanText)) {
+      fail(new Error('Refusing to send empty or non-letter narration to Piper TTS.'));
       return;
     }
 
@@ -148,7 +148,7 @@ export async function generateSceneNarration(
 
   const piperBin = await resolvePiperBin();
   const modelPath =
-    process.env.PIPER_MODEL_PATH?.trim() || path.resolve('models/en_US-lessac-medium.onnx');
+    process.env.PIPER_MODEL_PATH?.trim() || path.resolve('models/hi_IN-pratham-medium.onnx');
 
   console.log(`[tts] Using Piper binary: ${piperBin}`);
   console.log(`[tts] Using Piper model: ${modelPath}`);
@@ -160,7 +160,7 @@ export async function generateSceneNarration(
 
   for (const scene of scenes) {
     const cleanNarration = scene.narration.replace(/\s+/g, ' ').trim();
-    if (!/[a-zA-Z0-9]/.test(cleanNarration)) {
+    if (!/[\p{L}\p{N}]/u.test(cleanNarration)) {
       console.warn(`[tts] Skipping empty narration for ${scene.id}`);
       continue;
     }
