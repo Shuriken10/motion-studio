@@ -1,7 +1,23 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { Scene } from '../types/storyboard.js';
+import type { Scene, VoiceTone } from '../types/storyboard';
+
+function lengthScaleForTone(tone: VoiceTone): string {
+  switch (tone) {
+    case 'chilling-slow':
+      return '1.16';
+    case 'whisper-low':
+      return '1.12';
+    case 'ominous-deep':
+      return '1.08';
+    case 'panic-high':
+      return '0.90';
+    case 'tense-mid':
+    default:
+      return '0.98';
+  }
+}
 
 export interface GeneratedSceneAudio {
   sceneId: string;
@@ -36,12 +52,17 @@ function runPiper(
   piperBin: string,
   modelPath: string,
   text: string,
-  outputWav: string
+  outputWav: string,
+  lengthScale: string
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(piperBin, ['--model', modelPath, '--output_file', outputWav], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
+    const child = spawn(
+      piperBin,
+      ['--model', modelPath, '--length_scale', lengthScale, '--output_file', outputWav],
+      {
+        stdio: ['pipe', 'pipe', 'pipe'],
+      }
+    );
 
     let stderr = '';
     let settled = false;
@@ -144,8 +165,9 @@ export async function generateSceneNarration(
       continue;
     }
     const wavPath = path.join(audioDir, `${scene.id}.wav`);
-    console.log(`[tts] Synthesizing ${scene.id} (${cleanNarration.length} chars)...`);
-    await runPiper(piperBin, modelPath, cleanNarration, wavPath);
+    const lengthScale = lengthScaleForTone(scene.voiceTone);
+    console.log(`[tts] Synthesizing ${scene.id} (${scene.voiceTone}, scale=${lengthScale})...`);
+    await runPiper(piperBin, modelPath, cleanNarration, wavPath, lengthScale);
     const durationSeconds = await getWavDurationSeconds(wavPath);
     console.log(`[tts] ${scene.id} audio duration: ${durationSeconds.toFixed(2)}s`);
     results.push({
