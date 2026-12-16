@@ -6,7 +6,7 @@ import { MotionStory } from './MotionStory';
 
 function createDefaultProps(): RenderProps {
   const fallback = buildFallbackStoryboard(
-    'At 2:14 AM, every siren in Sector 4 went dead. Ethan pressed his ear against the bunker door. Footsteps scraped across the wet concrete outside. He gripped a rusted crowbar in the dark. When the door swung open, a soaked figure stood in the doorway holding the exact same crowbar.'
+    'At 2:14 AM, every siren in Sector 4 went dead. Ethan pressed his ear against the bunker door, listening to slow footsteps outside. The radio hissed once and died. He crouched behind a table as the iron latch turned. When the door swung open, a soaked figure held the exact same crowbar. It was his own reflection in a mirror, while another pair of footsteps ran toward his back.'
   );
   let cursor = 0;
   const fps = 30;
