@@ -36,6 +36,14 @@ export const CameraMotionSchema = z.enum([
   'shake',
 ]);
 
+export const VoiceToneSchema = z.enum([
+  'ominous-deep',
+  'whisper-low',
+  'tense-mid',
+  'panic-high',
+  'chilling-slow',
+]);
+
 export const SceneSchema = z.object({
   id: z.string(),
   index: z.number().int().nonnegative(),
@@ -46,6 +54,7 @@ export const SceneSchema = z.object({
   expression: CharacterExpressionSchema,
   pose: CharacterPoseSchema,
   sfxCue: SfxCueSchema,
+  voiceTone: VoiceToneSchema,
   cameraMotion: CameraMotionSchema,
   propLabel: z.enum(['window', 'door', 'lantern', 'glass', 'none']),
 });
@@ -63,6 +72,7 @@ export type CharacterExpression = z.infer<typeof CharacterExpressionSchema>;
 export type CharacterPose = z.infer<typeof CharacterPoseSchema>;
 export type SfxCue = z.infer<typeof SfxCueSchema>;
 export type CameraMotion = z.infer<typeof CameraMotionSchema>;
+export type VoiceTone = z.infer<typeof VoiceToneSchema>;
 export type Scene = z.infer<typeof SceneSchema>;
 export type Storyboard = z.infer<typeof StoryboardSchema>;
 
