@@ -1,9 +1,9 @@
 
 import React from 'react';
 import { Composition } from 'remotion';
-import { buildFallbackStoryboard } from '../analyzer/fallback-analyzer.js';
-import type { RenderProps } from '../types/storyboard.js';
-import { MotionStory } from './MotionStory.js';
+import { buildFallbackStoryboard } from '../analyzer/fallback-analyzer';
+import type { RenderProps } from '../types/storyboard';
+import { MotionStory } from './MotionStory';
 
 function createDefaultProps(): RenderProps {
   const fallback = buildFallbackStoryboard(
