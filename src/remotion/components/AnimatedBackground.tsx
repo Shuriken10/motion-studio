@@ -1,6 +1,6 @@
 import React from 'react';
 import { interpolate, useCurrentFrame } from 'remotion';
-import type { Scene, SceneTheme } from '../../types/storyboard.js';
+import type { Scene, SceneTheme } from '../../types/storyboard';
 
 const THEME_PALETTES: Record<
   SceneTheme,
