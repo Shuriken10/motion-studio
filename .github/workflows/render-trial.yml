@@ -1,0 +1,61 @@
+name: Render Trial Short (3D + 2D)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install system dependencies (FFmpeg + Chromium + GL)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libgl1 libegl1 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y ffmpeg libgl1 libegl1 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Install Piper TTS and English voice model
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install piper-tts
+          mkdir -p models
+          .venv/bin/python -m piper.download_voices --data-dir models en_US-lessac-medium
+
+      - name: Install trial Node dependencies
+        run: npm install --prefix trial
+
+      - name: Typecheck trial project
+        run: npm run typecheck --prefix trial
+
+      - name: Generate trial narration and render 3D+2D video
+        run: |
+          mkdir -p output
+          echo "In 1916, a soldier painted a fake oak tree in the mud, and the general laughed. Real scouts use steel towers. Instead he crawled inside hollow bark with binoculars. By dawn, he spotted forty enemy guns, and never fired a single shot." | \
+            .venv/bin/piper --model models/en_US-lessac-medium.onnx --output_file output/trial-voice.wav
+          npm run render --prefix trial
+          ffmpeg -y -i output/trial-raw.mp4 -i output/trial-voice.wav \
+            -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -r 30 -vf scale=1080:1920 \
+            -c:a aac -b:a 192k -shortest -movflags +faststart output/trial-video.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration,size -of json output/trial-video.mp4
+
+      - name: Upload trial MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-shorts-trial-mp4
+          path: output/trial-video.mp4
+          retention-days: 14
