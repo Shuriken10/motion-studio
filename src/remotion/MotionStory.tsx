@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Sequence } from 'remotion';
-import type { RenderProps } from '../types/storyboard.js';
-import { SceneView } from './components/SceneView.js';
+import type { RenderProps } from '../types/storyboard';
+import { SceneView } from './components/SceneView';
 
 export const MotionStory: React.FC<RenderProps> = ({ scenes, characterPalette }) => {
   return (
