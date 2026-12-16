@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Composition } from 'remotion';
 import { buildFallbackStoryboard } from '../analyzer/fallback-analyzer.js';
@@ -8,16 +9,21 @@ function createDefaultProps(): RenderProps {
   const fallback = buildFallbackStoryboard(
     'Every morning at six, Maya looked out her window. She built small tools with care. One day a local bakery needed help. Her simple checklist saved them hours. Soon twelve shops used it daily. Small sparks create lasting momentum.'
   );
+
   let cursor = 0;
   const fps = 30;
+
   const scenes = fallback.scenes.map((scene) => {
     const durationInFrames = Math.round(scene.durationSeconds * fps);
+
     const synced = {
       ...scene,
       startFrame: cursor,
       durationInFrames,
     };
+
     cursor += durationInFrames;
+
     return synced;
   });
 
@@ -39,18 +45,22 @@ export const RemotionRoot: React.FC = () => {
   return (
     <Composition
       id="MotionStory"
-      component={MotionStory}
+      component={
+        MotionStory as unknown as React.FC<Record<string, unknown>>
+      }
       durationInFrames={defaultProps.totalDurationInFrames}
-      fps={30}
-      width={1080}
-      height={1920}
+      fps={defaultProps.fps}
+      width={defaultProps.width}
+      height={defaultProps.height}
       defaultProps={defaultProps}
       calculateMetadata={({ props }) => {
+        const renderProps = props as unknown as RenderProps;
+
         return {
-          durationInFrames: props.totalDurationInFrames,
-          fps: props.fps,
-          width: props.width,
-          height: props.height,
+          durationInFrames: renderProps.totalDurationInFrames,
+          fps: renderProps.fps,
+          width: renderProps.width,
+          height: renderProps.height,
         };
       }}
     />
