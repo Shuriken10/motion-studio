@@ -78,9 +78,56 @@ export async function analyzeStory(story: string): Promise<Storyboard> {
       throw new Error('Empty response from Gemini API');
     }
 
-    const parsed = JSON.parse(rawText);
-    parsed.source = 'gemini';
-    const validated = StoryboardSchema.parse(parsed);
+  
+    const parsed: unknown = JSON.parse(rawText);
+
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      !('scenes' in parsed) ||
+      !Array.isArray(parsed.scenes)
+    ) {
+      throw new Error('Invalid Gemini storyboard structure');
+    }
+
+    const candidate = parsed as {
+      scenes: Array<Record<string, unknown>>;
+      [key: string]: unknown;
+    };
+
+    if (candidate.scenes.length < 6 || candidate.scenes.length > 9) {
+      throw new Error('Gemini must generate between 6 and 9 scenes');
+    }
+
+    const durations = candidate.scenes.map((scene) => scene.durationSeconds);
+
+    if (
+      durations.some(
+        (duration) =>
+          typeof duration !== 'number' ||
+          !Number.isFinite(duration) ||
+          duration < 5 ||
+          duration > 18
+      )
+    ) {
+      throw new Error('Gemini generated invalid scene durations');
+    }
+
+    const actualTotal = Number(
+      durations.reduce((sum, duration) => sum + duration, 0).toFixed(2)
+    );
+
+    if (actualTotal < 60 || actualTotal > 90) {
+      throw new Error(
+        `Gemini scene durations total ${actualTotal}s, expected 60-90s`
+      );
+    }
+
+    candidate.source = 'gemini';
+    candidate.totalDurationSeconds = actualTotal;
+
+    const validated = StoryboardSchema.parse(candidate);
+
     console.log(`[analyzer] Generated ${validated.scenes.length} scenes via Gemini API.`);
     return validated;
   } catch (error) {
