@@ -4,6 +4,23 @@ import path from 'node:path';
 import type { SyncedScene, VoiceTone } from '../types/storyboard';
 
 function horrorVoiceFilter(tone: VoiceTone): string {
+  const isEdge = (process.env.TTS_PROVIDER?.trim() || 'piper').toLowerCase() === 'edge';
+  if (isEdge) {
+    // Edge Neural TTS already applies natural SSML pitch/rate; keep timbre natural with subtle cinema EQ/reverb.
+    switch (tone) {
+      case 'ominous-deep':
+      case 'chilling-slow':
+        return 'aresample=44100,bass=g=4:f=130,aecho=0.8:0.75:45:0.20';
+      case 'whisper-low':
+        return 'aresample=44100,aecho=0.8:0.7:40:0.18';
+      case 'panic-high':
+        return 'aresample=44100,treble=g=2:f=3200';
+      case 'tense-mid':
+      default:
+        return 'aresample=44100';
+    }
+  }
+
   // Base sample rate normalized to 22050 before asetrate pitch shift, then atempo restores exact duration.
   switch (tone) {
     case 'ominous-deep':
