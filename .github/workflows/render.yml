@@ -54,7 +54,7 @@ jobs:
           STORY_TEXT: ${{ inputs.story }}
           PIPER_BIN: ${{ github.workspace }}/.venv/bin/piper
           PIPER_MODEL_PATH: ${{ github.workspace }}/models/en_US-lessac-medium.onnx
-        run: npm run prepare
+        run: npm run prepare:video
 
       - name: Render 2D motion graphics with Remotion
         run: npm run render:remotion
