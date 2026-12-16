@@ -33,6 +33,7 @@ Return ONLY valid JSON:
       "expression": "calm" | "speaking" | "warning" | "scared" | "shocked",
       "pose": "stand" | "warn-hand" | "hold-glass" | "hold-lantern" | "peek",
       "sfxCue": "none" | "thud" | "creak" | "riser",
+      "voiceTone": "ominous-deep" | "whisper-low" | "tense-mid" | "panic-high" | "chilling-slow",
       "cameraMotion": "push-in" | "pull-out" | "pan-left" | "pan-right" | "shake",
       "propLabel": "window" | "door" | "lantern" | "glass" | "none"
     }
