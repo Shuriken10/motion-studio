@@ -5,37 +5,39 @@ const GEMINI_ENDPOINT =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
 function buildPrompt(story: string): string {
-  return `You are a 2D stickman thriller/suspense motion-graphics director.
-Convert the story below into a vertical 9:16 storyboard.
-Enforce a suspense, mystery, survival, zombie apocalypse, or psychological-twist tone with a strong opening hook and unexpected ending.
+  return `You are a viral horror/mystery YouTube Shorts director.
+Break the story into 12 to 20 FAST-CUT visual shots (2.5 to 5.5 seconds each, total 60-85 seconds).
+Alternate shot types constantly so the viewer never stares at a static frame:
+- "character-solo": narrator/protagonist in warm lantern light
+- "two-shot": two characters side-by-side in warm light
+- "closeup-prop": close-up on a wooden door, window, or object
+- "lantern-dark": swaying warm lantern in pitch darkness
+- "exterior-house": dark house/bunker silhouette at night
+- "table-scene": seated character at a table with a glass/lamp
+- "window-slit-pov": vertical crack/doorway peering into the dark
 
-Return ONLY valid JSON matching this exact structure:
+Return ONLY valid JSON:
 {
-  "title": "short 2-4 word story title",
-  "genre": "suspense" | "mystery" | "survival" | "zombie" | "psychological-twist",
-  "totalDurationSeconds": 72,
+  "title": "short 2-3 word title",
+  "genre": "horror" | "mystery" | "suspense" | "survival" | "psychological-twist",
+  "totalDurationSeconds": 68,
   "source": "gemini",
   "scenes": [
     {
       "id": "scene-1",
       "index": 0,
-      "narration": "clear spoken narration for this scene",
-      "visualDescription": "concise stickman action and background props note",
-      "durationSeconds": 11,
-      "backgroundTone": "light" | "offwhite" | "dark",
-      "setting": "corridor" | "street-rain" | "bunker-door" | "forest-fog" | "car-escape" | "alley",
-      "weather": "none" | "rain" | "fog" | "flicker",
-      "characterAction": "walk" | "run" | "crouch" | "jump" | "gesture" | "panic" | "confront",
-      "hasSecondCharacter": true | false,
-      "secondCharacterAction": "none" | "lurk" | "chase" | "confront" | "collapse",
-      "cameraMotion": "zoom-in" | "zoom-out" | "pan-left" | "pan-right" | "shake",
-      "transition": "fade" | "slide-up" | "zoom-cut"
+      "narration": "short punchy spoken line (5-14 words)",
+      "visualDescription": "concise shot note",
+      "durationSeconds": 4.2,
+      "shotType": "character-solo",
+      "expression": "calm" | "speaking" | "warning" | "scared" | "shocked",
+      "pose": "stand" | "warn-hand" | "hold-glass" | "hold-lantern" | "peek",
+      "sfxCue": "none" | "thud" | "creak" | "riser",
+      "cameraMotion": "push-in" | "pull-out" | "pan-left" | "pan-right" | "shake",
+      "propLabel": "window" | "door" | "lantern" | "glass" | "none"
     }
   ]
 }
-- Create 5 to 8 scenes.
-- Sum of durationSeconds MUST be between 60 and 90 seconds.
-- Do not include empty or placeholder narration.
 
 STORY:
 ${story}`;
@@ -78,7 +80,7 @@ export async function analyzeStory(story: string): Promise<Storyboard> {
     const parsed = JSON.parse(rawText);
     parsed.source = 'gemini';
     const validated = StoryboardSchema.parse(parsed);
-    console.log(`[analyzer] Generated ${validated.scenes.length} scenes via Gemini API.`);
+    console.log(`[analyzer] Generated ${validated.scenes.length} fast-cut shots via Gemini API.`);
     return validated;
   } catch (error) {
     console.warn(
