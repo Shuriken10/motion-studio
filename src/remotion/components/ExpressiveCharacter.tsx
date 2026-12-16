@@ -22,10 +22,14 @@ export const ExpressiveCharacter: React.FC<ExpressiveCharacterProps> = ({
   const frame = useCurrentFrame();
 
   const isElder = variant === 'elder';
-  const skin = isElder ? '#D8A47F' : '#EAC09E';
+  const skin = isElder
+    ? '#D29B72'
+    : expression === 'shocked' || expression === 'scared'
+      ? '#BAC3D1'
+      : '#DEC2AA';
   const hair = isElder ? '#E5E7EB' : '#18181B';
-  const shirt = isElder ? '#4B553A' : '#E7E5E4';
-  const pants = '#1C1917';
+  const shirt = isElder ? '#4B553A' : '#1E293B';
+  const pants = '#18181B';
   const outline = '#090707';
 
   // Subtle breathing & blink
@@ -60,16 +64,19 @@ export const ExpressiveCharacter: React.FC<ExpressiveCharacterProps> = ({
       {/* Subtle warm-to-dark side shading */}
       <path d="M 18 48 L 32 48 C 54 48 66 64 66 90 L 66 200 C 66 226 54 242 32 242 L 18 242 Z" fill="rgba(0,0,0,0.22)" />
 
-      {/* Scarf/shawl on elder or collar on young */}
+      {/* Scarf/gamcha on elder or cream V-collar on young */}
       {isElder ? (
-        <path
-          d="M -28 48 L -14 148 L 14 148 L 28 48 Z"
-          fill="#F5F5F4"
-          stroke={outline}
-          strokeWidth="5"
-        />
+        <g>
+          <path
+            d="M -28 48 L -14 148 L 14 148 L 28 48 Z"
+            fill="#F5F5F4"
+            stroke={outline}
+            strokeWidth="5"
+          />
+          <line x1="-13" y1="138" x2="13" y2="138" stroke="#DC2626" strokeWidth="5" />
+        </g>
       ) : (
-        <path d="M -24 48 L 0 74 L 24 48" fill="none" stroke={outline} strokeWidth="6" />
+        <path d="M -24 48 L 0 82 L 24 48" fill="#F5F5F4" stroke={outline} strokeWidth="6" />
       )}
 
       {/* Left Arm */}
@@ -181,6 +188,14 @@ export const ExpressiveCharacter: React.FC<ExpressiveCharacterProps> = ({
         />
       )}
 
+      {/* Under-eye dark bags for horror narrator look */}
+      {!isElder && (
+        <g stroke="#475569" strokeWidth="4" fill="none" opacity="0.75">
+          <path d="M -40 -26 Q -25 -19 -10 -26" />
+          <path d="M 10 -26 Q 25 -19 40 -26" />
+        </g>
+      )}
+
       {/* Eyes */}
       {isBlinking ? (
         <g stroke={outline} strokeWidth="5" strokeLinecap="round">
@@ -191,8 +206,23 @@ export const ExpressiveCharacter: React.FC<ExpressiveCharacterProps> = ({
         <g>
           <circle cx="-25" cy="-44" r={eyeRadius} fill="#FFFFFF" stroke={outline} strokeWidth="5" />
           <circle cx="25" cy="-44" r={eyeRadius} fill="#FFFFFF" stroke={outline} strokeWidth="5" />
+          {expression === 'shocked' && (
+            <g stroke="#DC2626" strokeWidth="2" opacity="0.7">
+              <line x1="-39" y1="-48" x2="-31" y2="-45" />
+              <line x1="39" y1="-48" x2="31" y2="-45" />
+            </g>
+          )}
           <circle cx="-24" cy="-44" r={pupilRadius} fill={outline} />
           <circle cx="26" cy="-44" r={pupilRadius} fill={outline} />
+        </g>
+      )}
+
+      {/* Elder round glasses */}
+      {isElder && (
+        <g stroke="#1E293B" strokeWidth="4" fill="none">
+          <circle cx="-25" cy="-44" r="19" />
+          <circle cx="25" cy="-44" r="19" />
+          <line x1="-6" y1="-44" x2="6" y2="-44" />
         </g>
       )}
 
