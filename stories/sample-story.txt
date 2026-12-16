@@ -1,0 +1,9 @@
+Every morning at six, Maya looked out her apartment window at a city that never seemed to pause. She had spent three years building tiny software tools after work, hoping one of them might help people like her save time.
+
+Most of her early prototypes failed quietly. Only a handful of friends tested them, and sometimes even Maya wondered if late nights spent debugging were worth the effort.
+
+One rainy Tuesday, she noticed a local bakery struggling to track daily orders on paper slips. Instead of pitching a grand platform, Maya built a single clean page that turned morning orders into an automatic checklist.
+
+Within a week, the baker told two neighboring shops. By the end of the month, twelve small businesses were using her quiet little tool every single morning before sunrise.
+
+Maya realized she did not need to build something massive to make a difference. Solving one real problem with care was enough to turn a small spark into lasting momentum.
