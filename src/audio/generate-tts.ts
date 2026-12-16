@@ -9,6 +9,29 @@ export interface GeneratedSceneAudio {
   durationSeconds: number;
 }
 
+async function resolvePiperBin(): Promise<string> {
+  const fromEnv = process.env.PIPER_BIN?.trim();
+  if (fromEnv) {
+    return fromEnv;
+  }
+
+  const localVenvCandidates = [
+    path.resolve('.venv/bin/piper'),
+    path.resolve('.venv/Scripts/piper.exe'),
+  ];
+
+  for (const candidate of localVenvCandidates) {
+    try {
+      await fs.access(candidate);
+      return candidate;
+    } catch {
+      // Try next candidate
+    }
+  }
+
+  return 'piper';
+}
+
 function runPiper(
   piperBin: string,
   modelPath: string,
@@ -21,15 +44,30 @@ function runPiper(
     });
 
     let stderr = '';
+    let settled = false;
+
+    const fail = (err: Error) => {
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
+    };
+
     child.stderr.on('data', (chunk) => {
       stderr += chunk.toString();
     });
 
+    child.stdin.on('error', (err) => {
+      fail(new Error(`Piper stdin error (${piperBin}): ${err.message}`));
+    });
+
     child.on('error', (err) => {
-      reject(new Error(`Failed to start Piper TTS (${piperBin}): ${err.message}`));
+      fail(new Error(`Failed to start Piper TTS (${piperBin}): ${err.message}`));
     });
 
     child.on('close', (code) => {
+      if (settled) return;
+      settled = true;
       if (code === 0) {
         resolve();
       } else {
@@ -80,9 +118,15 @@ export async function generateSceneNarration(
 ): Promise<GeneratedSceneAudio[]> {
   await fs.mkdir(audioDir, { recursive: true });
 
-  const piperBin = process.env.PIPER_BIN?.trim() || 'piper';
+  const piperBin = await resolvePiperBin();
   const modelPath =
     process.env.PIPER_MODEL_PATH?.trim() || path.resolve('models/en_US-lessac-medium.onnx');
+
+  console.log(`[tts] Using Piper binary: ${piperBin}`);
+  console.log(`[tts] Using Piper model: ${modelPath}`);
+  await fs.access(modelPath).catch(() => {
+    throw new Error(`Piper voice model not found at: ${modelPath}`);
+  });
 
   const results: GeneratedSceneAudio[] = [];
 
