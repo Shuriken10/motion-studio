@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Composition } from 'remotion';
 import { buildFallbackStoryboard } from '../analyzer/fallback-analyzer';
@@ -7,30 +6,24 @@ import { MotionStory } from './MotionStory';
 
 function createDefaultProps(): RenderProps {
   const fallback = buildFallbackStoryboard(
-    'Every morning at six, Maya looked out her window. She built small tools with care. One day a local bakery needed help. Her simple checklist saved them hours. Soon twelve shops used it daily. Small sparks create lasting momentum.'
+    'At 2:14 AM, every siren in Sector 4 went dead. Ethan pressed his ear against the bunker door. Footsteps scraped across the wet concrete outside. He gripped a rusted crowbar in the dark. When the door swung open, a soaked figure stood in the doorway holding the exact same crowbar.'
   );
-
   let cursor = 0;
   const fps = 30;
-
   const scenes = fallback.scenes.map((scene) => {
     const durationInFrames = Math.round(scene.durationSeconds * fps);
-
     const synced = {
       ...scene,
       startFrame: cursor,
       durationInFrames,
     };
-
     cursor += durationInFrames;
-
     return synced;
   });
 
   return {
     title: fallback.title,
-    characterName: fallback.characterName,
-    characterPalette: fallback.characterPalette,
+    genre: fallback.genre,
     fps,
     width: 1080,
     height: 1920,
@@ -45,22 +38,18 @@ export const RemotionRoot: React.FC = () => {
   return (
     <Composition
       id="MotionStory"
-      component={
-        MotionStory as unknown as React.FC<Record<string, unknown>>
-      }
+      component={MotionStory}
       durationInFrames={defaultProps.totalDurationInFrames}
-      fps={defaultProps.fps}
-      width={defaultProps.width}
-      height={defaultProps.height}
+      fps={30}
+      width={1080}
+      height={1920}
       defaultProps={defaultProps}
       calculateMetadata={({ props }) => {
-        const renderProps = props as unknown as RenderProps;
-
         return {
-          durationInFrames: renderProps.totalDurationInFrames,
-          fps: renderProps.fps,
-          width: renderProps.width,
-          height: renderProps.height,
+          durationInFrames: props.totalDurationInFrames,
+          fps: props.fps,
+          width: props.width,
+          height: props.height,
         };
       }}
     />
