@@ -6,6 +6,9 @@ interface KineticTypographyProps {
   durationInFrames: number;
 }
 
+const HORROR_KEYWORDS =
+  /(अर्थी|मुर्दे|मुर्दा|कफन|परछाई|परछाइयाँ|काली|डर|सांसें|अंधेरी|सन्नाटा|दरवाजा|लालटेन|चेहरा|खून|मौत)/;
+
 export const KineticTypography: React.FC<KineticTypographyProps> = ({
   narration,
   durationInFrames,
@@ -13,7 +16,6 @@ export const KineticTypography: React.FC<KineticTypographyProps> = ({
   const frame = useCurrentFrame();
   const words = narration.split(/\s+/).filter(Boolean);
 
-  // Show clean 4-5 word subtitle chunks synced across the shot (like viral Reels/Shorts)
   const chunkSize = 5;
   const totalChunks = Math.max(1, Math.ceil(words.length / chunkSize));
   const chunkIdx = Math.min(
@@ -45,8 +47,8 @@ export const KineticTypography: React.FC<KineticTypographyProps> = ({
         position: 'absolute',
         left: 0,
         right: 0,
-        bottom: 240,
-        padding: '0 72px',
+        bottom: 220,
+        padding: '0 64px',
         display: 'flex',
         justifyContent: 'center',
         pointerEvents: 'none',
@@ -57,25 +59,36 @@ export const KineticTypography: React.FC<KineticTypographyProps> = ({
           margin: 0,
           fontFamily:
             '"Noto Sans Devanagari", system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
-          fontSize: 44,
-          lineHeight: 1.32,
-          fontWeight: 800,
+          fontSize: 46,
+          lineHeight: 1.35,
+          fontWeight: 900,
           textAlign: 'center',
-          textShadow: '0 4px 12px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,0.95)',
+          WebkitTextStroke: '3px #000000',
+          paintOrder: 'stroke fill',
+          textShadow: '0 4px 10px rgba(0,0,0,0.95)',
         }}
       >
-        {visibleWords.map((word, idx) => (
-          <span
-            key={`${chunkIdx}-${idx}`}
-            style={{
-              color: idx <= wordInChunk ? '#FBBF24' : '#F8FAFC',
-              marginRight: 10,
-              display: 'inline-block',
-            }}
-          >
-            {word}
-          </span>
-        ))}
+        {visibleWords.map((word, idx) => {
+          const isHorrorWord = HORROR_KEYWORDS.test(word);
+          const color = isHorrorWord
+            ? '#EF4444'
+            : idx <= wordInChunk
+              ? '#FACC15'
+              : '#FFFFFF';
+
+          return (
+            <span
+              key={`${chunkIdx}-${idx}`}
+              style={{
+                color,
+                marginRight: 10,
+                display: 'inline-block',
+              }}
+            >
+              {word}
+            </span>
+          );
+        })}
       </p>
     </div>
   );
