@@ -12,8 +12,8 @@ const MIN_DURATION_SEC = 60;
 const MAX_DURATION_SEC = 90;
 
 function fitSceneDurationsToBounds(audioDurations: number[]): number[] {
-  // Give each scene at least its spoken audio + 1.2s breathing room
-  const durations = audioDurations.map((d) => Math.max(d + 1.2, 5.5));
+  // Fast-cut pacing: each shot gets spoken audio + 0.45s tight beat
+  const durations = audioDurations.map((d) => Math.max(d + 0.45, 2.4));
   let total = durations.reduce((a, b) => a + b, 0);
 
   if (total < MIN_DURATION_SEC) {
