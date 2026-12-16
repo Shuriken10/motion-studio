@@ -124,7 +124,7 @@ export async function mixSyncedAudio(
         '-t',
         '1.1',
         '-i',
-        'aevalsrc=0.07*(sin(2*PI*(260+180*t)*t)+sin(2*PI*(275+185*t)*t))*min(1,t/0.7)*exp(-1.2*max(0,t-0.7)):s=44100:c=stereo'
+        'aevalsrc=0.08*(sin(2*PI*(260+180*t)*t)+sin(2*PI*(275+185*t)*t))*t*exp(-1.8*t):s=44100:c=stereo'
       );
       filterParts.push(
         `[${nextInputIdx}:a]highpass=f=220,adelay=${delayMs}|${delayMs}[${sfxLabel}]`
