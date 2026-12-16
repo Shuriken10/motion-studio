@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "render": "remotion render src/index.ts TrialShort ../output/trial-raw.mp4 --gl=angle"
+    "render": "remotion render src/index.ts TrialShort ../output/trial-raw.mp4 --gl=swangle"
   },
   "dependencies": {
     "@react-three/fiber": "9.3.0",
