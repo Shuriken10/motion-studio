@@ -113,10 +113,27 @@ export const AtmosphericRoom: React.FC<AtmosphericRoomProps> = ({ scene }) => {
         </g>
       )}
 
-      {/* SHOT 5: Exterior Night House Silhouette */}
+      {/* SHOT 5: Exterior Night House Silhouette + Crescent Moon & Shadow Watcher */}
       {scene.shotType === 'exterior-house' && (
         <g>
-          <circle cx="840" cy="360" r="68" fill="#E2E8F0" opacity="0.22" />
+          <rect x="0" y="0" width="1080" height="1320" fill="#070B19" />
+          {/* Starry night sky */}
+          <g fill="#E2E8F0" opacity="0.55">
+            {[
+              [140, 220],
+              [310, 180],
+              [480, 290],
+              [660, 160],
+              [920, 260],
+              [210, 420],
+              [760, 460],
+            ].map(([sx, sy], i) => (
+              <circle key={i} cx={sx} cy={sy} r={3 + (i % 2)} />
+            ))}
+          </g>
+          {/* Crescent moon */}
+          <circle cx="840" cy="310" r="56" fill="#FEF3C7" opacity="0.82" />
+          <circle cx="862" cy="298" r="50" fill="#070B19" />
           {/* Roof & Cabin */}
           <polygon points="180,880 540,580 900,880" fill="#3F2110" stroke="#090707" strokeWidth="10" />
           <rect x="240" y="880" width="600" height="440" fill="#29150B" stroke="#090707" strokeWidth="10" />
@@ -126,6 +143,9 @@ export const AtmosphericRoom: React.FC<AtmosphericRoomProps> = ({ scene }) => {
           <line x1="330" y1="1030" x2="470" y2="1030" stroke="#090707" strokeWidth="8" />
           {/* Door */}
           <rect x="590" y="980" width="130" height="340" fill="#180D07" stroke="#090707" strokeWidth="8" />
+          {/* Distant dark silhouetted figure */}
+          <circle cx="145" cy="1175" r="24" fill="#050507" />
+          <rect x="125" y="1200" width="40" height="120" rx="14" fill="#050507" />
           {/* Ground */}
           <rect x="0" y="1320" width="1080" height="600" fill="#050404" />
         </g>
