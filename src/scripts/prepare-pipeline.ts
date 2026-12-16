@@ -75,6 +75,7 @@ async function main() {
       startFrame: frameCursor,
       durationInFrames,
       audioFile: ttsResults[idx].wavPath,
+      audioDurationSeconds: ttsResults[idx].durationSeconds,
     };
     frameCursor += durationInFrames;
     return synced;
@@ -91,8 +92,7 @@ async function main() {
 
   const renderProps: RenderProps = {
     title: storyboard.title,
-    characterName: storyboard.characterName,
-    characterPalette: storyboard.characterPalette,
+    genre: storyboard.genre,
     fps: FPS,
     width: WIDTH,
     height: HEIGHT,
