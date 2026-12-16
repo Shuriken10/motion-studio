@@ -57,7 +57,7 @@ function runCommand(cmd: string, args: string[], stdinText?: string): Promise<vo
       }
     };
 
-    child.stderr.on('data', (chunk) => {
+    child.stderr?.on('data', (chunk) => {
       stderr += chunk.toString();
     });
 
