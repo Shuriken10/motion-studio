@@ -1,6 +1,6 @@
 import React from 'react';
 import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import type { CharacterAction, CharacterMood, Storyboard } from '../../types/storyboard.js';
+import type { CharacterAction, CharacterMood, Storyboard } from '../../types/storyboard';
 
 interface CharacterRigProps {
   palette: Storyboard['characterPalette'];
