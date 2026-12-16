@@ -55,7 +55,8 @@ export const KineticTypography: React.FC<KineticTypographyProps> = ({
       <p
         style={{
           margin: 0,
-          fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+          fontFamily:
+            '"Noto Sans Devanagari", system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
           fontSize: 44,
           lineHeight: 1.32,
           fontWeight: 800,
