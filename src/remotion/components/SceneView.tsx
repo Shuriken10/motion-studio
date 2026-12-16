@@ -24,10 +24,19 @@ export const SceneView: React.FC<SceneViewProps> = ({ scene, characterPalette })
   );
   const opacity = Math.min(fadeIn, fadeOut);
 
+  
   const slideOffset =
     scene.transition === 'slide-up'
       ? interpolate(frame, [0, 14], [90, 0], { extrapolateRight: 'clamp' })
       : 0;
+
+  const transitionScale =
+    scene.transition === 'zoom-cut'
+      ? interpolate(frame, [0, 8, 16], [1.18, 0.96, 1], {
+          extrapolateRight: 'clamp',
+        })
+      : 1;
+
 
   // Camera movement & zoom
   let camScale = 1;
@@ -56,7 +65,7 @@ export const SceneView: React.FC<SceneViewProps> = ({ scene, characterPalette })
   }
 
   return (
-    <AbsoluteFill style={{ opacity, transform: `translateY(${slideOffset}px)` }}>
+    <AbsoluteFill style={{   opacity,   transform: `translateY(${slideOffset}px) scale(${transitionScale})`, }}>
       <AbsoluteFill
         style={{
           transform: `translate(${camX}px, ${camY}px) scale(${camScale})`,
