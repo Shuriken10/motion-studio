@@ -1,7 +1,24 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { SyncedScene } from '../types/storyboard';
+import type { SyncedScene, VoiceTone } from '../types/storyboard';
+
+function horrorVoiceFilter(tone: VoiceTone): string {
+  // Base sample rate normalized to 22050 before asetrate pitch shift, then atempo restores exact duration.
+  switch (tone) {
+    case 'ominous-deep':
+      return 'aresample=22050,asetrate=22050*0.82,aresample=44100,atempo=1.2195,bass=g=5:f=140,lowpass=f=4200,aecho=0.8:0.75:35:0.18';
+    case 'chilling-slow':
+      return 'aresample=22050,asetrate=22050*0.85,aresample=44100,atempo=1.1765,bass=g=4:f=150,aecho=0.8:0.82:60:0.28';
+    case 'whisper-low':
+      return 'aresample=22050,asetrate=22050*0.89,aresample=44100,atempo=1.1236,highpass=f=120,aecho=0.8:0.7:45:0.22';
+    case 'panic-high':
+      return 'aresample=22050,asetrate=22050*1.08,aresample=44100,atempo=0.9259,treble=g=3:f=3200';
+    case 'tense-mid':
+    default:
+      return 'aresample=22050,asetrate=22050*0.95,aresample=44100,atempo=1.0526';
+  }
+}
 
 function runFfmpeg(args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -56,8 +73,9 @@ export async function mixSyncedAudio(
             scene.audioDurationSeconds - 0.04
           ).toFixed(3)}:d=0.04,`
         : '';
+    const voiceFx = horrorVoiceFilter(scene.voiceTone);
     filterParts.push(
-      `[${idx}:a]${trimFilter}aresample=44100,adelay=${delayMs}|${delayMs},volume=1.35[${label}]`
+      `[${idx}:a]${trimFilter}${voiceFx},adelay=${delayMs}|${delayMs},volume=1.4[${label}]`
     );
     mixLabels.push(`[${label}]`);
   });
