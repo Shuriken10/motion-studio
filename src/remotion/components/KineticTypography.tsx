@@ -11,68 +11,71 @@ export const KineticTypography: React.FC<KineticTypographyProps> = ({
   durationInFrames,
 }) => {
   const frame = useCurrentFrame();
-
   const words = narration.split(/\s+/).filter(Boolean);
-  const progress = interpolate(frame, [6, Math.max(10, durationInFrames - 10)], [0, words.length], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const activeWordIndex = Math.floor(progress);
+
+  // Show clean 4-5 word subtitle chunks synced across the shot (like viral Reels/Shorts)
+  const chunkSize = 5;
+  const totalChunks = Math.max(1, Math.ceil(words.length / chunkSize));
+  const chunkIdx = Math.min(
+    totalChunks - 1,
+    Math.floor(
+      interpolate(frame, [0, Math.max(1, durationInFrames - 4)], [0, totalChunks], {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      })
+    )
+  );
+
+  const visibleWords = words.slice(chunkIdx * chunkSize, (chunkIdx + 1) * chunkSize);
+  const wordInChunk = Math.floor(
+    interpolate(
+      frame,
+      [
+        (chunkIdx / totalChunks) * durationInFrames,
+        ((chunkIdx + 1) / totalChunks) * durationInFrames,
+      ],
+      [0, visibleWords.length],
+      { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+    )
+  );
 
   return (
     <div
       style={{
         position: 'absolute',
-        inset: 0,
+        left: 0,
+        right: 0,
+        bottom: 240,
+        padding: '0 72px',
         display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'flex-end',
-        padding: '0 64px 110px',
+        justifyContent: 'center',
         pointerEvents: 'none',
       }}
     >
-      {/* Bottom synced caption box (top pill removed) */}
-      <div
+      <p
         style={{
-          background: 'rgba(10, 10, 14, 0.86)',
-          borderRadius: 24,
-          padding: '28px 36px',
-          border: '1px solid rgba(255,255,255,0.14)',
-          boxShadow: '0 18px 44px rgba(0,0,0,0.35)',
+          margin: 0,
+          fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+          fontSize: 44,
+          lineHeight: 1.32,
+          fontWeight: 800,
+          textAlign: 'center',
+          textShadow: '0 4px 12px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,0.95)',
         }}
       >
-        <p
-          style={{
-            margin: 0,
-            fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
-            fontSize: 40,
-            lineHeight: 1.38,
-            fontWeight: 700,
-            textAlign: 'center',
-            color: '#E2E8F0',
-          }}
-        >
-          {words.map((word, idx) => {
-            const isActive = idx <= activeWordIndex;
-            return (
-              <span
-                key={`${word}-${idx}`}
-                style={{
-                  color: isActive ? '#FFFFFF' : 'rgba(203, 213, 225, 0.45)',
-                  backgroundColor:
-                    idx === activeWordIndex ? 'rgba(239, 68, 68, 0.35)' : 'transparent',
-                  borderRadius: 6,
-                  padding: '2px 4px',
-                  marginRight: 8,
-                  display: 'inline-block',
-                }}
-              >
-                {word}
-              </span>
-            );
-          })}
-        </p>
-      </div>
+        {visibleWords.map((word, idx) => (
+          <span
+            key={`${chunkIdx}-${idx}`}
+            style={{
+              color: idx <= wordInChunk ? '#FBBF24' : '#F8FAFC',
+              marginRight: 10,
+              display: 'inline-block',
+            }}
+          >
+            {word}
+          </span>
+        ))}
+      </p>
     </div>
   );
 };
