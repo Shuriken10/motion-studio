@@ -1,3 +1,4 @@
+
 {
   "name": "motion-studio-prototype",
   "version": "0.1.0",
@@ -6,10 +7,10 @@
   "type": "module",
   "scripts": {
     "analyze": "tsx src/analyzer/analyze-story.ts",
-    "prepare": "tsx src/scripts/prepare-pipeline.ts",
+    "prepare:video": "tsx src/scripts/prepare-pipeline.ts",
     "render:remotion": "remotion render src/remotion/index.ts MotionStory output/raw-video.mp4 --props=output/render-props.json",
     "finalize": "tsx src/scripts/finalize-video.ts",
-    "build-video": "npm run prepare && npm run render:remotion && npm run finalize",
+    "build-video": "npm run prepare:video && npm run render:remotion && npm run finalize",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
