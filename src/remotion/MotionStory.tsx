@@ -3,16 +3,16 @@ import { AbsoluteFill, Sequence } from 'remotion';
 import type { RenderProps } from '../types/storyboard';
 import { SceneView } from './components/SceneView';
 
-export const MotionStory: React.FC<RenderProps> = ({ scenes, characterPalette }) => {
+export const MotionStory: React.FC<RenderProps> = ({ scenes }) => {
   return (
-    <AbsoluteFill style={{ backgroundColor: '#020617' }}>
+    <AbsoluteFill style={{ backgroundColor: '#0A0A0A' }}>
       {scenes.map((scene) => (
         <Sequence
           key={scene.id}
           from={scene.startFrame}
           durationInFrames={scene.durationInFrames}
         >
-          <SceneView scene={scene} characterPalette={characterPalette} />
+          <SceneView scene={scene} />
         </Sequence>
       ))}
     </AbsoluteFill>
