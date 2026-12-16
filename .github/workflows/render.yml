@@ -34,11 +34,11 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-noto-core libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
           sudo apt-get install -y ffmpeg fonts-noto-core libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
 
-      - name: Install Piper TTS and Hindi voice model
+      - name: Install Piper TTS (fallback) and Edge Neural TTS
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install piper-tts
+          .venv/bin/pip install piper-tts edge-tts
           mkdir -p models
           .venv/bin/python -m piper.download_voices --data-dir models hi_IN-pratham-medium
 
@@ -52,6 +52,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STORY_TEXT: ${{ inputs.story }}
+          TTS_PROVIDER: edge
+          EDGE_TTS_BIN: ${{ github.workspace }}/.venv/bin/edge-tts
+          EDGE_TTS_VOICE: hi-IN-MadhurNeural
           PIPER_BIN: ${{ github.workspace }}/.venv/bin/piper
           PIPER_MODEL_PATH: ${{ github.workspace }}/models/hi_IN-pratham-medium.onnx
         run: npm run prepare:video
