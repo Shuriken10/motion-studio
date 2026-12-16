@@ -45,11 +45,12 @@ export const RemotionRoot: React.FC = () => {
       height={1920}
       defaultProps={defaultProps}
       calculateMetadata={({ props }) => {
+        const p = props as RenderProps;
         return {
-          durationInFrames: props.totalDurationInFrames,
-          fps: props.fps,
-          width: props.width,
-          height: props.height,
+          durationInFrames: p.totalDurationInFrames,
+          fps: p.fps,
+          width: p.width,
+          height: p.height,
         };
       }}
     />
