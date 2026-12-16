@@ -68,21 +68,21 @@ function inferShotDetails(
   let shotType: ShotType = SHOT_ROTATION[index % SHOT_ROTATION.length];
   let propLabel: Scene['propLabel'] = 'none';
 
-  if (/door|latch|lock|frame|दरवाज|कुंडी|ताला/.test(lower)) {
+  if (/door|latch|lock|frame|दरवाज|कुंडी|ताला|केबिन/.test(lower)) {
     shotType = index % 2 === 0 ? 'closeup-prop' : 'character-solo';
     propLabel = 'door';
   } else if (/window|crack|outside|peer|खिड़की|दरार|झांक/.test(lower)) {
     shotType = 'window-slit-pov';
     propLabel = 'window';
-  } else if (/lantern|light|dark|silence|hiss|beam|लालटेन|रोशनी|अंधेरी|सन्नाटा/.test(lower)) {
+  } else if (/lantern|light|dark|silence|hiss|beam|लालटेन|रोशनी|अंधेरी|सन्नाटा|बुझ|कोहरा/.test(lower)) {
     shotType = 'lantern-dark';
     propLabel = 'lantern';
-  } else if (/house|bunker|sector|outside|rain|night|2:14|गाँव|सूरज|अमावस|रात/.test(lower)) {
+  } else if (/house|bunker|sector|outside|rain|night|2:14|गाँव|सूरज|अमावस|रात|फाटक|पटरी/.test(lower)) {
     shotType = index === 0 ? 'character-solo' : 'exterior-house';
-  } else if (/table|glass|water|crowbar|hand|मेज|गिलास|पानी/.test(lower)) {
+  } else if (/table|glass|water|crowbar|hand|मेज|गिलास|पानी|कप|चाय/.test(lower)) {
     shotType = 'table-scene';
     propLabel = 'glass';
-  } else if (/figure|stranger|reflection|two|someone|they|behind|दादाजी|परछाईं|आवाज/.test(lower)) {
+  } else if (/figure|stranger|reflection|two|someone|they|behind|दादाजी|परछाई|आवाज|काका|चौकीदार/.test(lower)) {
     shotType = 'two-shot';
   }
 
@@ -97,13 +97,13 @@ function inferShotDetails(
     pose = 'warn-hand';
     sfxCue = 'thud';
     voiceTone = 'ominous-deep';
-  } else if (index === total - 1 || /mirror|reflection|back|pitch-black|अपनी ही|पीछे/.test(lower)) {
+  } else if (index === total - 1 || /mirror|reflection|back|pitch-black|अपनी ही|पीछे|मुर्दे|चेहरा|खुद/.test(lower)) {
     expression = 'shocked';
     pose = 'peek';
     sfxCue = 'riser';
     voiceTone = 'chilling-slow';
     cameraMotion = 'shake';
-  } else if (/froze|running|scream|heart|shook|swung|थम गईं|सांसें|पुकारा/.test(lower)) {
+  } else if (/froze|running|scream|heart|shook|swung|थम गईं|सांसें|पुकारा|फटी/.test(lower)) {
     expression = 'shocked';
     pose = 'peek';
     sfxCue = 'riser';
