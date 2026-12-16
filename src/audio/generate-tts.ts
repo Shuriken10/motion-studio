@@ -3,6 +3,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Scene, VoiceTone } from '../types/storyboard';
 
+export interface GeneratedSceneAudio {
+  sceneId: string;
+  wavPath: string;
+  durationSeconds: number;
+}
+
 function lengthScaleForTone(tone: VoiceTone): string {
   switch (tone) {
     case 'chilling-slow':
@@ -19,50 +25,27 @@ function lengthScaleForTone(tone: VoiceTone): string {
   }
 }
 
-export interface GeneratedSceneAudio {
-  sceneId: string;
-  wavPath: string;
-  durationSeconds: number;
+function edgeProsodyForTone(tone: VoiceTone): { rate: string; pitch: string } {
+  switch (tone) {
+    case 'chilling-slow':
+      return { rate: '-12%', pitch: '-8Hz' };
+    case 'whisper-low':
+      return { rate: '-8%', pitch: '-6Hz' };
+    case 'ominous-deep':
+      return { rate: '-6%', pitch: '-10Hz' };
+    case 'panic-high':
+      return { rate: '+6%', pitch: '+4Hz' };
+    case 'tense-mid':
+    default:
+      return { rate: '-2%', pitch: '-3Hz' };
+  }
 }
 
-async function resolvePiperBin(): Promise<string> {
-  const fromEnv = process.env.PIPER_BIN?.trim();
-  if (fromEnv) {
-    return fromEnv;
-  }
-
-  const localVenvCandidates = [
-    path.resolve('.venv/bin/piper'),
-    path.resolve('.venv/Scripts/piper.exe'),
-  ];
-
-  for (const candidate of localVenvCandidates) {
-    try {
-      await fs.access(candidate);
-      return candidate;
-    } catch {
-      // Try next candidate
-    }
-  }
-
-  return 'piper';
-}
-
-function runPiper(
-  piperBin: string,
-  modelPath: string,
-  text: string,
-  outputWav: string,
-  lengthScale: string
-): Promise<void> {
+function runCommand(cmd: string, args: string[], stdinText?: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(
-      piperBin,
-      ['--model', modelPath, '--length_scale', lengthScale, '--output_file', outputWav],
-      {
-        stdio: ['pipe', 'pipe', 'pipe'],
-      }
-    );
+    const child = spawn(cmd, args, {
+      stdio: [stdinText !== undefined ? 'pipe' : 'ignore', 'pipe', 'pipe'],
+    });
 
     let stderr = '';
     let settled = false;
@@ -78,12 +61,14 @@ function runPiper(
       stderr += chunk.toString();
     });
 
-    child.stdin.on('error', (err) => {
-      fail(new Error(`Piper stdin error (${piperBin}): ${err.message}`));
-    });
+    if (stdinText !== undefined && child.stdin) {
+      child.stdin.on('error', (err) => {
+        fail(new Error(`${cmd} stdin error: ${err.message}`));
+      });
+    }
 
     child.on('error', (err) => {
-      fail(new Error(`Failed to start Piper TTS (${piperBin}): ${err.message}`));
+      fail(new Error(`Failed to start ${cmd}: ${err.message}`));
     });
 
     child.on('close', (code) => {
@@ -92,19 +77,68 @@ function runPiper(
       if (code === 0) {
         resolve();
       } else {
-        reject(new Error(`Piper exited with code ${code}: ${stderr.trim()}`));
+        reject(new Error(`${cmd} exited with code ${code}: ${stderr.trim().slice(-600)}`));
       }
     });
 
-    const cleanText = text.replace(/\s+/g, ' ').trim();
-    if (!/[\p{L}\p{N}]/u.test(cleanText)) {
-      fail(new Error('Refusing to send empty or non-letter narration to Piper TTS.'));
-      return;
+    if (stdinText !== undefined && child.stdin) {
+      child.stdin.write(stdinText);
+      child.stdin.end();
     }
-
-    child.stdin.write(cleanText + '\n');
-    child.stdin.end();
   });
+}
+
+async function resolveExecutable(envVar: string, venvRelPaths: string[], fallback: string): Promise<string> {
+  const fromEnv = process.env[envVar]?.trim();
+  if (fromEnv) return fromEnv;
+
+  for (const rel of venvRelPaths) {
+    const candidate = path.resolve(rel);
+    try {
+      await fs.access(candidate);
+      return candidate;
+    } catch {
+      // try next
+    }
+  }
+  return fallback;
+}
+
+async function runEdgeTtsToWav(
+  edgeBin: string,
+  voice: string,
+  text: string,
+  tone: VoiceTone,
+  outputWav: string
+): Promise<void> {
+  const tmpMp3 = outputWav.replace(/\.wav$/i, '.mp3');
+  const { rate, pitch } = edgeProsodyForTone(tone);
+
+  await runCommand(edgeBin, [
+    '--voice',
+    voice,
+    `--rate=${rate}`,
+    `--pitch=${pitch}`,
+    '--text',
+    text,
+    '--write-media',
+    tmpMp3,
+  ]);
+
+  await runCommand('ffmpeg', [
+    '-y',
+    '-i',
+    tmpMp3,
+    '-ar',
+    '22050',
+    '-ac',
+    '1',
+    '-c:a',
+    'pcm_s16le',
+    outputWav,
+  ]);
+
+  await fs.rm(tmpMp3, { force: true });
 }
 
 /**
@@ -146,15 +180,31 @@ export async function generateSceneNarration(
   await fs.rm(audioDir, { recursive: true, force: true });
   await fs.mkdir(audioDir, { recursive: true });
 
-  const piperBin = await resolvePiperBin();
+  const provider = (process.env.TTS_PROVIDER?.trim() || 'piper').toLowerCase();
+  const edgeBin = await resolveExecutable(
+    'EDGE_TTS_BIN',
+    ['.venv/bin/edge-tts', '.venv/Scripts/edge-tts.exe'],
+    'edge-tts'
+  );
+  const edgeVoice = process.env.EDGE_TTS_VOICE?.trim() || 'hi-IN-MadhurNeural';
+
+  const piperBin = await resolveExecutable(
+    'PIPER_BIN',
+    ['.venv/bin/piper', '.venv/Scripts/piper.exe'],
+    'piper'
+  );
   const modelPath =
     process.env.PIPER_MODEL_PATH?.trim() || path.resolve('models/hi_IN-pratham-medium.onnx');
 
-  console.log(`[tts] Using Piper binary: ${piperBin}`);
-  console.log(`[tts] Using Piper model: ${modelPath}`);
-  await fs.access(modelPath).catch(() => {
-    throw new Error(`Piper voice model not found at: ${modelPath}`);
-  });
+  if (provider !== 'edge') {
+    console.log(`[tts] Using Piper binary: ${piperBin}`);
+    console.log(`[tts] Using Piper model: ${modelPath}`);
+    await fs.access(modelPath).catch(() => {
+      throw new Error(`Piper voice model not found at: ${modelPath}`);
+    });
+  } else {
+    console.log(`[tts] Using Edge Neural TTS (${edgeVoice}) with Piper fallback`);
+  }
 
   const results: GeneratedSceneAudio[] = [];
 
@@ -164,10 +214,22 @@ export async function generateSceneNarration(
       console.warn(`[tts] Skipping empty narration for ${scene.id}`);
       continue;
     }
+
     const wavPath = path.join(audioDir, `${scene.id}.wav`);
-    const lengthScale = lengthScaleForTone(scene.voiceTone);
-    console.log(`[tts] Synthesizing ${scene.id} (${scene.voiceTone}, scale=${lengthScale})...`);
-    await runPiper(piperBin, modelPath, cleanNarration, wavPath, lengthScale);
+    if (provider === 'edge') {
+      try {
+        console.log(`[tts] Edge TTS ${scene.id} (${scene.voiceTone}, ${edgeVoice})...`);
+        await runEdgeTtsToWav(edgeBin, edgeVoice, cleanNarration, scene.voiceTone, wavPath);
+      } catch (err) {
+        console.warn(
+          `[tts] Edge TTS failed for ${scene.id} (${err instanceof Error ? err.message : String(err)}), falling back to Piper.`
+        );
+        await runPiperWithLength(piperBin, modelPath, cleanNarration, scene.voiceTone, wavPath);
+      }
+    } else {
+      await runPiperWithLength(piperBin, modelPath, cleanNarration, scene.voiceTone, wavPath);
+    }
+
     const durationSeconds = await getWavDurationSeconds(wavPath);
     console.log(`[tts] ${scene.id} audio duration: ${durationSeconds.toFixed(2)}s`);
     results.push({
@@ -178,4 +240,20 @@ export async function generateSceneNarration(
   }
 
   return results;
+}
+
+async function runPiperWithLength(
+  piperBin: string,
+  modelPath: string,
+  cleanNarration: string,
+  tone: VoiceTone,
+  wavPath: string
+): Promise<void> {
+  const lengthScale = lengthScaleForTone(tone);
+  console.log(`[tts] Piper ${path.basename(wavPath)} (${tone}, scale=${lengthScale})...`);
+  await runCommand(
+    piperBin,
+    ['--model', modelPath, '--length_scale', lengthScale, '--output_file', wavPath],
+    cleanNarration + '\n'
+  );
 }
