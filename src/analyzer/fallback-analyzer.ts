@@ -22,8 +22,8 @@ const SHOT_ROTATION: ShotType[] = [
 
 function splitIntoShortPhrases(story: string): string[] {
   const cleaned = story.replace(/\r\n/g, '\n').replace(/\s+/g, ' ').trim();
-  // Split on sentence endings AND natural clause boundaries (, ; —) so cuts stay fast (2.5-5s)
-  const rawSentences = cleaned.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [cleaned];
+  // Split on Hindi danda (।) as well as English sentence endings and natural clauses
+  const rawSentences = cleaned.match(/[^.!?।]+[.!?।]+|[^.!?।]+$/g) ?? [cleaned];
   const phrases: string[] = [];
 
   for (const sentence of rawSentences) {
@@ -33,7 +33,6 @@ function splitIntoShortPhrases(story: string): string[] {
     if (words.length <= 12) {
       phrases.push(s);
     } else {
-      // Split long sentences at commas/dashes or midpoint
       const parts = s.split(/(?<=[,;—])\s+/);
       for (const p of parts) {
         const pw = p.trim().split(/\s+/);
@@ -48,7 +47,7 @@ function splitIntoShortPhrases(story: string): string[] {
     }
   }
 
-  return phrases.filter((p) => /[a-zA-Z0-9]/.test(p));
+  return phrases.filter((p) => /[\p{L}\p{N}]/u.test(p));
 }
 
 function inferShotDetails(
@@ -69,21 +68,21 @@ function inferShotDetails(
   let shotType: ShotType = SHOT_ROTATION[index % SHOT_ROTATION.length];
   let propLabel: Scene['propLabel'] = 'none';
 
-  if (/door|latch|lock|frame/.test(lower)) {
+  if (/door|latch|lock|frame|दरवाज|कुंडी|ताला/.test(lower)) {
     shotType = index % 2 === 0 ? 'closeup-prop' : 'character-solo';
     propLabel = 'door';
-  } else if (/window|crack|outside|peer/.test(lower)) {
+  } else if (/window|crack|outside|peer|खिड़की|दरार|झांक/.test(lower)) {
     shotType = 'window-slit-pov';
     propLabel = 'window';
-  } else if (/lantern|light|dark|silence|hiss|beam/.test(lower)) {
+  } else if (/lantern|light|dark|silence|hiss|beam|लालटेन|रोशनी|अंधेरी|सन्नाटा/.test(lower)) {
     shotType = 'lantern-dark';
     propLabel = 'lantern';
-  } else if (/house|bunker|sector|outside|rain|night|2:14/.test(lower)) {
+  } else if (/house|bunker|sector|outside|rain|night|2:14|गाँव|सूरज|अमावस|रात/.test(lower)) {
     shotType = index === 0 ? 'character-solo' : 'exterior-house';
-  } else if (/table|glass|water|crowbar|hand/.test(lower)) {
+  } else if (/table|glass|water|crowbar|hand|मेज|गिलास|पानी/.test(lower)) {
     shotType = 'table-scene';
     propLabel = 'glass';
-  } else if (/figure|stranger|reflection|two|someone|they|behind/.test(lower)) {
+  } else if (/figure|stranger|reflection|two|someone|they|behind|दादाजी|परछाईं|आवाज/.test(lower)) {
     shotType = 'two-shot';
   }
 
@@ -98,25 +97,25 @@ function inferShotDetails(
     pose = 'warn-hand';
     sfxCue = 'thud';
     voiceTone = 'ominous-deep';
-  } else if (index === total - 1 || /mirror|reflection|back|pitch-black/.test(lower)) {
+  } else if (index === total - 1 || /mirror|reflection|back|pitch-black|अपनी ही|पीछे/.test(lower)) {
     expression = 'shocked';
     pose = 'peek';
     sfxCue = 'riser';
     voiceTone = 'chilling-slow';
     cameraMotion = 'shake';
-  } else if (/froze|running|scream|heart|shook|swung/.test(lower)) {
+  } else if (/froze|running|scream|heart|shook|swung|थम गईं|सांसें|पुकारा/.test(lower)) {
     expression = 'shocked';
     pose = 'peek';
     sfxCue = 'riser';
     voiceTone = 'panic-high';
     cameraMotion = 'shake';
-  } else if (/footstep|creak|latch|turn|hiss|died/.test(lower)) {
+  } else if (/footstep|creak|latch|turn|hiss|died|आहट|कुंडी|खिसक|हिल/.test(lower)) {
     expression = 'scared';
     pose = 'hold-lantern';
     sfxCue = 'creak';
     voiceTone = 'whisper-low';
     cameraMotion = 'push-in';
-  } else if (/rule|never|warning|no one|silent|dead|2:14/.test(lower)) {
+  } else if (/rule|never|warning|no one|silent|dead|2:14|नियम|सख्त|सन्नाटा|नहीं/.test(lower)) {
     expression = 'warning';
     pose = 'warn-hand';
     sfxCue = 'thud';
