@@ -48,8 +48,15 @@ export async function mixSyncedAudio(
     inputs.push('-i', scene.audioFile);
     const delayMs = Math.round((scene.startFrame / fps) * 1000) + 250; // 250ms lead-in
     const label = `v${idx}`;
+    const trimFilter =
+      scene.audioDurationSeconds && scene.audioDurationSeconds > 0.1
+        ? `atrim=0:${scene.audioDurationSeconds.toFixed(3)},afade=t=out:st=${Math.max(
+            0,
+            scene.audioDurationSeconds - 0.04
+          ).toFixed(3)}:d=0.04,`
+        : '';
     filterParts.push(
-      `[${idx}:a]aresample=44100,adelay=${delayMs}|${delayMs},volume=1.15[${label}]`
+      `[${idx}:a]${trimFilter}aresample=44100,adelay=${delayMs}|${delayMs},volume=1.15[${label}]`
     );
     mixLabels.push(`[${label}]`);
   });
