@@ -7,7 +7,7 @@ import type {
   SceneTheme,
   Storyboard,
   TransitionType,
-} from '../types/storyboard.js';
+} from '../types/storyboard';
 
 const THEMES: SceneTheme[] = ['dawn', 'midnight', 'ocean', 'amber', 'emerald', 'violet'];
 const CAMERAS: CameraMotion[] = ['zoom-in', 'pan-right', 'drift', 'pan-left', 'zoom-out'];
