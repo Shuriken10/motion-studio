@@ -1,78 +1,76 @@
 import { z } from 'zod';
 
-export const CharacterMoodSchema = z.enum([
-  'neutral',
-  'curious',
-  'focused',
-  'determined',
-  'happy',
-  'celebrating',
+export const BackgroundToneSchema = z.enum(['light', 'offwhite', 'dark']);
+
+export const SceneSettingSchema = z.enum([
+  'corridor',
+  'street-rain',
+  'bunker-door',
+  'forest-fog',
+  'car-escape',
+  'alley',
 ]);
 
-export const CharacterActionSchema = z.enum([
-  'idle',
-  'wave',
-  'think',
+export const StickmanActionSchema = z.enum([
   'walk',
-  'celebrate',
+  'run',
+  'crouch',
+  'jump',
+  'gesture',
+  'panic',
+  'confront',
 ]);
+
+export const SecondaryActionSchema = z.enum([
+  'none',
+  'lurk',
+  'chase',
+  'confront',
+  'collapse',
+]);
+
+export const WeatherEffectSchema = z.enum(['none', 'rain', 'fog', 'flicker']);
 
 export const CameraMotionSchema = z.enum([
   'zoom-in',
   'zoom-out',
   'pan-left',
   'pan-right',
-  'drift',
+  'shake',
 ]);
 
-export const SceneThemeSchema = z.enum([
-  'dawn',
-  'ocean',
-  'emerald',
-  'amber',
-  'violet',
-  'midnight',
-]);
-
-export const TransitionTypeSchema = z.enum([
-  'fade',
-  'slide-up',
-  'zoom-cut',
-]);
+export const TransitionTypeSchema = z.enum(['fade', 'slide-up', 'zoom-cut']);
 
 export const SceneSchema = z.object({
   id: z.string(),
   index: z.number().int().nonnegative(),
-  headline: z.string().min(2).max(60),
   narration: z.string().min(5),
   visualDescription: z.string().min(5),
-  durationSeconds: z.number().min(5).max(18),
-  theme: SceneThemeSchema,
-  characterMood: CharacterMoodSchema,
-  characterAction: CharacterActionSchema,
+  durationSeconds: z.number().min(5).max(20),
+  backgroundTone: BackgroundToneSchema,
+  setting: SceneSettingSchema,
+  weather: WeatherEffectSchema,
+  characterAction: StickmanActionSchema,
+  hasSecondCharacter: z.boolean(),
+  secondCharacterAction: SecondaryActionSchema,
   cameraMotion: CameraMotionSchema,
   transition: TransitionTypeSchema,
-  accentShape: z.enum(['circles', 'rings', 'triangles', 'grid', 'stars']),
 });
 
 export const StoryboardSchema = z.object({
   title: z.string().min(2).max(80),
-  characterName: z.string().min(1).max(30),
-  characterPalette: z.object({
-    skin: z.string(),
-    hair: z.string(),
-    outfit: z.string(),
-    accent: z.string(),
-  }),
+  genre: z.enum(['suspense', 'mystery', 'survival', 'zombie', 'psychological-twist']),
   totalDurationSeconds: z.number().min(60).max(90),
   source: z.enum(['gemini', 'manual-fallback']),
   scenes: z.array(SceneSchema).min(5).max(12),
 });
 
-export type CharacterMood = z.infer<typeof CharacterMoodSchema>;
-export type CharacterAction = z.infer<typeof CharacterActionSchema>;
+export type BackgroundTone = z.infer<typeof BackgroundToneSchema>;
+export type SceneSetting = z.infer<typeof SceneSettingSchema>;
+export type StickmanAction = z.infer<typeof StickmanActionSchema>;
+export type SecondaryAction = z.infer<typeof SecondaryActionSchema>;
+export type WeatherEffect = z.infer<typeof WeatherEffectSchema>;
 export type CameraMotion = z.infer<typeof CameraMotionSchema>;
-export type SceneTheme = z.infer<typeof SceneThemeSchema>;
 export type TransitionType = z.infer<typeof TransitionTypeSchema>;
 export type Scene = z.infer<typeof SceneSchema>;
 export type Storyboard = z.infer<typeof StoryboardSchema>;
@@ -81,12 +79,12 @@ export interface SyncedScene extends Scene {
   startFrame: number;
   durationInFrames: number;
   audioFile?: string;
+  audioDurationSeconds?: number;
 }
 
 export interface RenderProps {
   title: string;
-  characterName: string;
-  characterPalette: Storyboard['characterPalette'];
+  genre: Storyboard['genre'];
   fps: number;
   width: number;
   height: number;
