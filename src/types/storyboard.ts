@@ -82,7 +82,7 @@ export interface SyncedScene extends Scene {
   audioDurationSeconds?: number;
 }
 
-export interface RenderProps {
+export type RenderProps = {
   title: string;
   genre: Storyboard['genre'];
   fps: number;
@@ -91,4 +91,4 @@ export interface RenderProps {
   totalDurationInFrames: number;
   audioTrackPath?: string;
   scenes: SyncedScene[];
-}
+};
