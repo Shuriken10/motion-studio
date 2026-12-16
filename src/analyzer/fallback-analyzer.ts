@@ -6,6 +6,7 @@ import type {
   SfxCue,
   ShotType,
   Storyboard,
+  VoiceTone,
 } from '../types/storyboard';
 
 const SHOT_ROTATION: ShotType[] = [
@@ -59,6 +60,7 @@ function inferShotDetails(
   expression: CharacterExpression;
   pose: CharacterPose;
   sfxCue: SfxCue;
+  voiceTone: VoiceTone;
   cameraMotion: CameraMotion;
   propLabel: Scene['propLabel'];
 } {
@@ -88,32 +90,44 @@ function inferShotDetails(
   let expression: CharacterExpression = 'speaking';
   let pose: CharacterPose = 'stand';
   let sfxCue: SfxCue = 'none';
+  let voiceTone: VoiceTone = 'tense-mid';
   let cameraMotion: CameraMotion = index % 2 === 0 ? 'push-in' : 'pan-right';
 
   if (index === 0) {
     expression = 'warning';
     pose = 'warn-hand';
     sfxCue = 'thud';
-  } else if (/froze|mirror|reflection|back|running|scream|heart/.test(lower) || index === total - 1) {
+    voiceTone = 'ominous-deep';
+  } else if (index === total - 1 || /mirror|reflection|back|pitch-black/.test(lower)) {
     expression = 'shocked';
     pose = 'peek';
     sfxCue = 'riser';
+    voiceTone = 'chilling-slow';
     cameraMotion = 'shake';
-  } else if (/footstep|creak|latch|turn|shook/.test(lower)) {
+  } else if (/froze|running|scream|heart|shook|swung/.test(lower)) {
+    expression = 'shocked';
+    pose = 'peek';
+    sfxCue = 'riser';
+    voiceTone = 'panic-high';
+    cameraMotion = 'shake';
+  } else if (/footstep|creak|latch|turn|hiss|died/.test(lower)) {
     expression = 'scared';
     pose = 'hold-lantern';
     sfxCue = 'creak';
+    voiceTone = 'whisper-low';
     cameraMotion = 'push-in';
-  } else if (/rule|never|warning|no one|silent|dead/.test(lower)) {
+  } else if (/rule|never|warning|no one|silent|dead|2:14/.test(lower)) {
     expression = 'warning';
     pose = 'warn-hand';
     sfxCue = 'thud';
+    voiceTone = 'ominous-deep';
   } else if (shotType === 'table-scene') {
     expression = 'scared';
     pose = 'hold-glass';
+    voiceTone = 'tense-mid';
   }
 
-  return { shotType, expression, pose, sfxCue, cameraMotion, propLabel };
+  return { shotType, expression, pose, sfxCue, voiceTone, cameraMotion, propLabel };
 }
 
 function normalizeDurations(durations: number[], minTotal = 62, maxTotal = 84): number[] {
