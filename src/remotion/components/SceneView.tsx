@@ -1,9 +1,9 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
-import type { Storyboard, SyncedScene } from '../../types/storyboard.js';
-import { AnimatedBackground } from './AnimatedBackground.js';
-import { CharacterRig } from './CharacterRig.js';
-import { KineticTypography } from './KineticTypography.js';
+import type { Storyboard, SyncedScene } from '../../types/storyboard';
+import { AnimatedBackground } from './AnimatedBackground';
+import { CharacterRig } from './CharacterRig';
+import { KineticTypography } from './KineticTypography';
 
 interface SceneViewProps {
   scene: SyncedScene;
